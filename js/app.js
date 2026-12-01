@@ -60,6 +60,7 @@
     tip.style("left", x + "px").style("top", y + "px");
   };
   const hideTip = () => tip.style("opacity", 0);
+  const fmtDate = d => new Date(d + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   const mapTip = c => `<b>${c.county} County</b>${METRICS[st.metric].short}, ${st.year}: ${METRICS[st.metric].fmt(METRICS[st.metric].get(c, st.year))}`;
 
   function roundedBar(x0, y, w, h) {   // horizontal bar, 4px rounded data end
@@ -196,16 +197,32 @@
     d3.select("#eventLegend").html(Object.values(EVT).map(t => `<span><b style="background:${t.color}">${t.letter}</b>${t.label}</span>`).join(""));
     const lanes = Object.keys(EVT), laneH = 22, SH = lanes.length * laneH + 8;
     const sv = d3.select("#eventStrip").html("").append("svg").attr("viewBox", `0 0 ${HW} ${SH}`).style("width", "100%").style("display", "block")
-      .attr("role", "img").attr("aria-label", "Policy timeline: " + data.events.map(e => `${e.date.slice(0, 4)}, ${e.title}`).join("; "));
+      .attr("role", "list").attr("aria-label", "Policy timeline. Press Tab to move between policy changes.");
     sv.selectAll("text.lane").data(lanes).join("text").attr("class", "lane").attr("x", HM.l - 6).attr("y", (d, i) => i * laneH + laneH / 2 + 4)
       .attr("dy", "0.35em").attr("text-anchor", "end").attr("font-size", 11).attr("fill", css("--text-muted")).text(d => EVT[d].letter);
     sv.selectAll("line.lane").data(lanes).join("line").attr("class", "lane").attr("x1", HM.l).attr("x2", HW - HM.r)
       .attr("y1", (d, i) => i * laneH + laneH / 2 + 4).attr("y2", (d, i) => i * laneH + laneH / 2 + 4).attr("stroke", css("--grid"));
     const dec = d => { const dt = new Date(d + "T00:00:00"); return dt.getFullYear() + (dt.getMonth() + dt.getDate() / 31) / 12; };
-    const ev = sv.selectAll("g.ev").data(data.events.filter(e => dec(e.date) >= Y[0])).join("g").attr("class", "ev")
-      .attr("transform", d => `translate(${x(Math.min(dec(d.date), YMAX))},${lanes.indexOf(d.type) * laneH + laneH / 2 + 4})`).style("cursor", "default")
-      .on("mousemove", (e, d) => showTip(e, `<b>${d.title}</b>${new Date(d.date + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}<br>${d.detail}`))
-      .on("mouseleave", hideTip);
+    const shown = data.events.filter(e => dec(e.date) >= Y[0]);
+    // marker spacing - nudge markers right when they would overlap in the same lane
+    const px = new Map(), lastX = {};
+    shown.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach(d => {
+      let xx = x(Math.min(dec(d.date), YMAX));
+      if (lastX[d.type] != null && xx - lastX[d.type] < 16) xx = lastX[d.type] + 16;
+      px.set(d, xx); lastX[d.type] = xx;
+    });
+    const evTip = d => `<b>${d.title}</b>${fmtDate(d.date)}<br>${d.detail}`;
+    // tooltip from keyboard focus or tap - placed under the marker
+    const tipAt = (node, d) => { const r = node.getBoundingClientRect(); showTip({ clientX: r.left + r.width / 2, clientY: r.bottom }, evTip(d)); };
+    const ev = sv.selectAll("g.ev").data(shown).join("g").attr("class", "ev")
+      .attr("transform", d => `translate(${px.get(d)},${lanes.indexOf(d.type) * laneH + laneH / 2 + 4})`).style("cursor", "pointer")
+      .attr("tabindex", 0).attr("role", "listitem")
+      .attr("aria-label", d => `${EVT[d.type].label}, ${fmtDate(d.date)}: ${d.title}. ${d.detail}`)
+      .on("mousemove", (e, d) => showTip(e, evTip(d)))
+      .on("mouseleave", function () { if (document.activeElement !== this) hideTip(); })
+      .on("focus", function (e, d) { tipAt(this, d); })
+      .on("blur", hideTip)
+      .on("click", function (e, d) { this.focus(); tipAt(this, d); });
     ev.append("circle").attr("r", 12).attr("fill", "transparent");
     ev.append("circle").attr("r", 7).attr("fill", d => EVT[d.type].color).attr("stroke", css("--surface-1")).attr("stroke-width", 2);
     ev.append("text").attr("text-anchor", "middle").attr("dy", "0.35em").attr("font-size", 8).attr("font-weight", 700).attr("fill", "#fff").text(d => EVT[d.type].letter);
@@ -237,22 +254,27 @@
     svg.append("text").attr("x", x(hw)).attr("y", 10).attr("text-anchor", "middle").attr("font-size", 11).attr("fill", css("--text-primary")).text("Housing wage");
     svg.selectAll("g.r").raise();
 
-    // growth table: pay first->latest vs rent same years
-    const rentG = c.rent[latest] / c.rent[first] - 1;
-    const trs = Object.entries(occ).map(([k, label]) => {
-      const a = c.jobs[k][first], b = c.jobs[k][latest];
-      return { label, a: adj(a, first), b: adj(b, latest), g: a && b ? (st.dollars === "real" ? (b * REAL[latest]) / (a * REAL[first]) - 1 : b / a - 1) : null };
-    });
-    const rentGd = st.dollars === "real" ? (c.rent[latest] * REAL[latest]) / (c.rent[first] * REAL[first]) - 1 : rentG;
+    // pay over time table: every BLS year, change measured from the county's first year with data
+    const JY = data.job_years;
+    const base = JY.find(y => c.jobs["00-0000"][y] != null) ?? first;
+    const grow = (a, b, ya, yb) => a && b ? (st.dollars === "real" ? (b * REAL[yb]) / (a * REAL[ya]) - 1 : b / a - 1) : null;
+    const pct = g => g == null ? "n/a" : (g >= 0 ? "+" : "") + fmtP(g);
+    const trs = Object.entries(occ).map(([k, label]) => ({
+      label, vals: JY.map(y => c.jobs[k][y] != null ? fmtW(adj(c.jobs[k][y], y)) : "n/a"),
+      g: grow(c.jobs[k][base], c.jobs[k][latest], base, latest),
+    }));
+    d3.select("#jobsTableTitle").text(`Pay over time compared with rent, ${base}–${latest}`);
     const t = d3.select("#jobsTable").html("").attr("aria-labelledby", "jobsTableTitle");
-    t.append("thead").append("tr").selectAll("th").data(["Job", `${first} pay`, `${latest} pay`, "Change"]).join("th").attr("scope", "col").text(d => d);
+    t.append("thead").append("tr").selectAll("th").data(["Job", ...JY.map(String), `Change ${base}–${String(latest).slice(2)}`]).join("th").attr("scope", "col").text(d => d);
     const tb = t.append("tbody");
     tb.selectAll("tr.j").data(trs).join("tr").attr("class", "j").selectAll("td")
-      .data(d => [d.label, d.a ? fmtW(d.a) : "n/a", d.b ? fmtW(d.b) : "n/a", d.g == null ? "n/a" : (d.g >= 0 ? "+" : "") + fmtP(d.g)]).join("td").text(d => d);
+      .data(d => [d.label, ...d.vals, pct(d.g)]).join("td").text(d => d);
+    // rent row - fiscal-year rent for the same years
     const tr = tb.append("tr").style("font-weight", 700);
-    [`Two-bedroom rent (FY${first}→FY${latest})`, fmt$(adj(c.rent[first], first)), fmt$(adj(c.rent[latest], latest)), (rentGd >= 0 ? "+" : "") + fmtP(rentGd)]
+    ["Two-bedroom rent (FY)", ...JY.map(y => fmt$(adj(c.rent[y], y))), pct(grow(c.rent[base], c.rent[latest], base, latest))]
       .forEach(v => tr.append("td").text(v));
-    d3.select("#jobsNote").text(`${st.dollars === "real" ? "Changes are after inflation (2025 dollars). " : "Changes are before inflation. "}"n/a" means BLS did not publish a reliable estimate for this job and area that year${first === 2016 && c.oews_area.includes("nonmetro") && !c.jobs["00-0000"][2016] ? ", or used different rural-area boundaries in 2016" : ""}.`);
+    const ruralGap = base > first ? ` BLS used different rural-area boundaries in ${first}, so changes for this area start in ${base}.` : "";
+    d3.select("#jobsNote").text(`${st.dollars === "real" ? "Changes are after inflation (2025 dollars). " : "Changes are before inflation. "}Pay is the BLS median for May of each year; rent is HUD's fiscal-year rent. "n/a" means BLS did not publish a reliable estimate for this job and area that year.${ruralGap}`);
   }
 
   // ---- housing ----
@@ -352,6 +374,9 @@
     d3.selectAll("#dollarSeg button").attr("aria-pressed", function () { return this.dataset.v === st.dollars; });
     renderHeroes(); renderMap(); renderDetail(); renderHistory(); renderJobs(); renderHousing(); renderRank(); renderTable();
   }
+  // policy list - same events as the strip, as text (doesn't change with county or year)
+  d3.select("#eventList").selectAll("li").data(data.events).join("li")
+    .html(d => `<span class="ev-tag" style="background:${EVT[d.type].color}">${EVT[d.type].letter}</span><span><b>${fmtDate(d.date)}</b> · ${d.title}<br><span class="ev-detail">${d.detail}</span></span>`);
   render();
 })().catch(err => {
   document.getElementById("asof").textContent = "Couldn't load data. If you opened index.html directly, run a local server: python3 -m http.server";

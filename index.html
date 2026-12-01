@@ -60,6 +60,10 @@
       <div id="histChart"></div>
       <div class="event-legend" id="eventLegend"></div>
       <div id="eventStrip"></div>
+      <details class="event-list">
+        <summary>All policy changes as a list</summary>
+        <ol id="eventList"></ol>
+      </details>
       <p class="caution"><b>Timing is not cause.</b> A policy appearing near a change in the lines does not mean the policy caused it. Rents and wages respond to many forces at once, including the economy, interest rates, and population changes.</p>
     </div>
   </section>
@@ -69,7 +73,7 @@
     <p class="sub" id="jobsSub"></p>
     <div class="jobs-grid">
       <div class="card"><p class="chart-title" id="jobsChartTitle"></p><div id="jobsChart"></div></div>
-      <div class="card"><p class="chart-title" id="jobsTableTitle">Pay growth compared with rent growth</p><div class="table-wrap short"><table id="jobsTable"></table></div><p class="note-small" id="jobsNote"></p></div>
+      <div class="card"><p class="chart-title" id="jobsTableTitle">Pay growth compared with rent growth</p><div class="table-wrap short" tabindex="0" role="region" aria-labelledby="jobsTableTitle"><table id="jobsTable"></table></div><p class="note-small" id="jobsNote"></p></div>
     </div>
   </section>
 
@@ -127,13 +131,13 @@
       <li><b>Two-bedroom rent</b> is HUD's Fair Market Rent (FMR) for each county's rental area. It estimates a modest rental including utilities, at about the 40th percentile of local rents. FMRs use HUD's federal fiscal year (FY2026 starts October 2025).</li>
       <li><b>Housing wage</b> = monthly rent × 12 ÷ 0.30 ÷ 2,080 hours. This is the hourly pay a full-time worker needs so that rent takes no more than 30% of income, the same method NLIHC uses.</li>
       <li><b>Hours per week at minimum wage</b> = housing wage × 40 ÷ that year's state minimum wage (the rate for employers with 26+ workers from 2017 to 2022). Some cities set a higher local minimum wage, which this site doesn't include.</li>
-      <li><b>Job pay</b> is the BLS median hourly wage for the county's metro or rural area. Counties in the same area share the same pay. Madera County uses the Fresno area for 2025 because BLS changed its area boundaries.</li>
+      <li><b>Job pay</b> is the BLS median hourly wage for the county's metro or rural area, for May 2016, 2020, 2023 and 2025. For 17 rural counties BLS used different area boundaries in 2016, so their pay changes are measured from 2020. Counties in the same area share the same pay. Madera County uses the Fresno area for 2025 because BLS changed its area boundaries.</li>
       <li><b>In 2025 dollars</b> adjusts using the CPI-U annual average. The 2026 annual CPI isn't out yet, so 2026 is shown at 2025 prices. Hours of work don't change, because rent and wages are adjusted by the same amount.</li>
       <li><b>Statewide</b> figures are averages of the 58 counties, weighted by renter households. For 2026 the result is within a few dollars of NLIHC's published statewide figure.</li>
       <li><b>Cost burden</b> = share of renter households paying 30% or more of income on rent and utilities (50% or more = severe). <b>Rental vacancy</b> = vacant-for-rent units ÷ all rental units. Both are 5-year ACS estimates with margins of error, especially in small counties.</li>
     </ul>
     <h4>How figures were checked</h4>
-    <p>Each figure is pulled from the official file by a script and checked against the source: row counts, column sums, and spot checks against published tables. For example, every 2026 county rent matches NLIHC's <i>Out of Reach 2026</i>. A second team member reviews each data file before it's published.</p>
+    <p>Each figure is pulled from the official file by a script and checked against the source: row counts, column sums, and spot checks against published tables. For example, every 2026 metro-area rent matches NLIHC's <i>Out of Reach 2026</i>, and the 21 rural county rents average to NLIHC's non-metropolitan figure ($1,535). A second team member reviews each data file before it's published.</p>
     <h4>Sources</h4>
     <ol class="sources" id="sources">
       <li>U.S. Department of Housing and Urban Development (HUD), <a href="https://www.huduser.gov/portal/datasets/fmr.html">Fair Market Rents and FMR History 1983–present</a>.</li>

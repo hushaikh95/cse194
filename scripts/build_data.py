@@ -110,6 +110,17 @@ state = {
     "rental_vacancy": round(sum(c["rental_vacancy"] * c["renter_households"] for c in counties) / W, 4),
 }
 
+# rural check - nlihc has no online county rows for most rural counties, so compare their weighted average
+rural = [c for c in counties if fmr[c["county"]]["areaname26"] == f"{c['county']} County, CA"]
+nlihc = {r["area"]: int(r["fmr_2br"]) for r in rows("raw/nlihc_oor_2026_areas.csv")}
+rural_avg = sum(c["rent"][2026] * c["renter_households"] for c in rural) / sum(c["renter_households"] for c in rural)
+assert len(rural) == 21 and round(rural_avg) == nlihc["California Non-metropolitan areas"], rural_avg
+# metro check - every 2026 county rent in a named hud area matches nlihc
+metro_names = {c["county"]: fmr[c["county"]]["areaname26"].replace(", CA", "").replace(" HUD Metro FMR Area", " HMFA").replace("--", "-")
+               for c in counties if c not in rural}
+nlihc_norm = {k.replace("--", "-"): v for k, v in nlihc.items()}
+assert all(nlihc_norm[a] == next(c["rent"][2026] for c in counties if c["county"] == n) for n, a in metro_names.items())
+
 out = {
     "years": YEARS, "job_years": JOB_YEARS, "occupations": OCC,
     "min_wage": min_wage, "to_2025_dollars": to_2025,
@@ -129,3 +140,5 @@ out = {
 print(f"wrote {len(counties)} counties, years {YEARS[0]}-{YEARS[-1]}")
 print(f"statewide 2026: rent ${state_rent[2026]}, housing wage ${state['housing_wage'][2026]}, "
       f"{state['hours_min_wage'][2026]} hrs/wk at min wage (NLIHC: $2,745, $52.79, 125)")
+print(f"rural: {len(rural)} counties average ${rural_avg:,.2f} (NLIHC non-metro: ${nlihc['California Non-metropolitan areas']:,}); "
+      f"metro: {len(metro_names)} counties match NLIHC")
