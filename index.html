@@ -12,7 +12,7 @@
 <div class="wrap">
   <header>
     <nav class="topnav" aria-label="Sections">
-      <a href="#explore">Explore</a><a href="#history">Over time</a><a href="#jobs">Jobs</a><a href="#housing">Housing</a><a href="#explanations">Why?</a><a href="#methods">Methods</a>
+      <a href="#explore">Explore</a><a href="#history">Over time</a><a href="#jobs">Jobs</a><a href="#housing">Housing</a><a href="#explanations">Why?</a><a href="#limits">Limits</a><a href="#methods">Methods</a>
     </nav>
     <h1>Rent vs. Paycheck</h1>
     <p class="lede">How many hours would a minimum-wage worker need to work each week to afford a modest two-bedroom rental in your California county, and how has that changed since 2006?</p>
@@ -124,6 +124,19 @@
     <p class="note-small">Reviewed for neutral wording. If you think a summary here is unfair, open an issue in the project's GitHub repository.</p>
   </section>
 
+  <section class="card prose" id="limits">
+    <h3>What this tool can't tell you</h3>
+    <ul>
+      <li><b>What you'll actually pay.</b> Fair Market Rent is one estimate (about the 40th percentile) for a whole rental area. Real rents vary a lot within a county, and counties in the same HUD metro area share one figure.</li>
+      <li><b>Local minimum wages.</b> The site uses the state minimum wage only. Many cities, like Los Angeles, San Francisco and San Diego, set a higher local rate, and some industries (fast food, health care) have their own minimums. For workers covered by those higher rates, the hours figure overstates the gap.</li>
+      <li><b>Every household's situation.</b> The housing wage assumes one full-time earner, a two-bedroom unit, and rent at 30% of income. It doesn't account for two-earner households, roommates, smaller units, housing subsidies, or other costs like child care and transportation.</li>
+      <li><b>County-level pay.</b> Job pay is for metro or rural areas, only for 2016, 2020, 2023 and 2025, and 2016 pay is missing for 17 rural counties.</li>
+      <li><b>Exact renter conditions in small counties.</b> Cost burden and vacancy are 5-year survey estimates (2020–2024) with large margins of error where few people live.</li>
+      <li><b>Why rents or wages changed.</b> The policy timeline shows when things happened, not what caused what. Don't read the timeline as evidence that any policy raised or lowered rents or wages.</li>
+      <li><b>The latest numbers.</b> Rents run through FY2026, job pay through May 2025, permits through 2025, and survey data through 2024. See "Data as of" at the top of the page.</li>
+    </ul>
+  </section>
+
   <section class="card prose" id="methods">
     <h3>Methods and sources</h3>
     <h4>What the numbers mean</h4>
@@ -140,29 +153,33 @@
     <p>Each figure is pulled from the official file by a script and checked against the source: row counts, column sums, and spot checks against published tables. For example, every 2026 metro-area rent matches NLIHC's <i>Out of Reach 2026</i>, and the 21 rural county rents average to NLIHC's non-metropolitan figure ($1,535). A second team member reviews each data file before it's published.</p>
     <h4>Sources</h4>
     <ol class="sources" id="sources">
-      <li>U.S. Department of Housing and Urban Development (HUD), <a href="https://www.huduser.gov/portal/datasets/fmr.html">Fair Market Rents and FMR History 1983–present</a>.</li>
-      <li>National Low Income Housing Coalition (NLIHC), <a href="https://nlihc.org/oor/state/ca">Out of Reach 2026: California</a>.</li>
-      <li>U.S. Bureau of Labor Statistics (BLS), <a href="https://www.bls.gov/oes/">Occupational Employment and Wage Statistics</a>, May 2016, 2020, 2023 and 2025.</li>
-      <li>BLS, <a href="https://www.bls.gov/OES/2025/may/ca_counties.htm">California county to OEWS area definitions</a>.</li>
-      <li>BLS, Consumer Price Index for All Urban Consumers (CPI-U), via <a href="https://fred.stlouisfed.org/series/CPIAUCNS">FRED</a>.</li>
-      <li>U.S. Census Bureau, <a href="https://www.census.gov/construction/bps/">Building Permits Survey</a>, annual county files 2006–2025.</li>
-      <li>U.S. Census Bureau, <a href="https://www.census.gov/programs-surveys/acs">American Community Survey</a> 5-year 2020–2024, tables B25003, B25004, B25070.</li>
-      <li>California Department of Industrial Relations, <a href="https://www.dir.ca.gov/iwc/minimumwagehistory.htm">History of California minimum wage</a> and <a href="https://www.dir.ca.gov/dlse/faq_minimumwage.htm">Minimum wage FAQ</a>.</li>
+      <li>U.S. Department of Housing and Urban Development (HUD), <a href="https://www.huduser.gov/portal/datasets/fmr.html">Fair Market Rents and FMR History 1983–present</a>, FY2006–FY2026 (accessed November 2026).</li>
+      <li>National Low Income Housing Coalition (NLIHC), <a href="https://nlihc.org/oor/state/ca">Out of Reach 2026: California</a> (2026).</li>
+      <li>U.S. Bureau of Labor Statistics (BLS), <a href="https://www.bls.gov/oes/">Occupational Employment and Wage Statistics</a>, May 2016, 2020, 2023 and 2025 (accessed November 2026).</li>
+      <li>BLS, <a href="https://www.bls.gov/OES/2025/may/ca_counties.htm">California county to OEWS area definitions</a>, May 2025.</li>
+      <li>BLS, Consumer Price Index for All Urban Consumers (CPI-U), via <a href="https://fred.stlouisfed.org/series/CPIAUCNS">FRED</a>, annual averages 2006–2025 (accessed November 2026).</li>
+      <li>U.S. Census Bureau, <a href="https://www.census.gov/construction/bps/">Building Permits Survey</a>, annual county files 2006–2025 (accessed November 2026).</li>
+      <li>U.S. Census Bureau, <a href="https://www.census.gov/programs-surveys/acs">American Community Survey</a> 5-year 2020–2024, tables B25003, B25004, B25070 (released December 2025).</li>
+      <li>California Department of Industrial Relations, <a href="https://www.dir.ca.gov/iwc/minimumwagehistory.htm">History of California minimum wage</a> and <a href="https://www.dir.ca.gov/dlse/faq_minimumwage.htm">Minimum wage FAQ</a> (accessed November 2026).</li>
       <li>California Legislative Information, <a href="https://leginfo.legislature.ca.gov/">bill texts</a> for AB 1482 (2019), AB 3088 (2020), SB 91 (2021), AB 832 (2021), SB 9 (2021), AB 2179 (2022), SB 3 (2016), AB 1228 (2023).</li>
       <li>California Secretary of State, <a href="https://www.sos.ca.gov/elections/prior-elections/statewide-election-results">statewide election results</a> (Props 10, 21, 32, 33).</li>
       <li>Legislative Analyst's Office, <a href="https://lao.ca.gov/reports/2015/finance/housing-costs/housing-costs.aspx">California's High Housing Costs: Causes and Consequences</a> (2015).</li>
-      <li>California Department of Housing and Community Development, <a href="https://www.hcd.ca.gov/">Statewide Housing Plan</a>.</li>
-      <li>Terner Center for Housing Innovation, UC Berkeley, <a href="https://ternercenter.berkeley.edu/">research on housing construction costs</a>.</li>
-      <li>Diamond, McQuade &amp; Qian (2019), "The Effects of Rent Control Expansion on Tenants, Landlords, and Inequality: Evidence from San Francisco," <i>American Economic Review</i>.</li>
+      <li>California Department of Housing and Community Development, <a href="https://www.hcd.ca.gov/">Statewide Housing Plan</a> (accessed November 2026).</li>
+      <li>Terner Center for Housing Innovation, UC Berkeley, <a href="https://ternercenter.berkeley.edu/">research on housing construction costs</a> (accessed November 2026).</li>
+      <li>Diamond, McQuade &amp; Qian (2019), "The Effects of Rent Control Expansion on Tenants, Landlords, and Inequality: Evidence from San Francisco," <i>American Economic Review</i> 109(9), <a href="https://doi.org/10.1257/aer.20181289">doi:10.1257/aer.20181289</a>.</li>
       <li>Congressional Budget Office (2019), <a href="https://www.cbo.gov/publication/55410">The Effects on Employment and Family Income of Increasing the Federal Minimum Wage</a>.</li>
       <li>County boundaries: U.S. Census Bureau cartographic boundaries via <a href="https://github.com/topojson/us-atlas">us-atlas</a>.</li>
     </ol>
     <h4>Framing</h4>
     <p>This site reports figures; it does not argue for any policy. Labels are kept neutral, and the explanations section gives competing views side by side.</p>
+    <h4 id="about">Maintenance and contact</h4>
+    <p><b>Last updated:</b> December 2026. This site was built for CSE 194 at UC San Diego (Fall 2026). The team doesn't plan to keep updating it after the course ends, so check the "data as of" dates before relying on a number. For questions or to report a problem, <a href="https://github.com/hushaikh95/cse194/issues">open an issue on GitHub</a> or email Humza Shaikh at <a href="mailto:hushaikh@ucsd.edu">hushaikh@ucsd.edu</a>.</p>
+    <h4>AI use disclosure</h4>
+    <p>We used AI tools (Claude, by Anthropic) to help write and debug code and to edit the site's wording. All data comes from the official sources listed above. The team pulled and checked every figure against those sources, and reviewed all AI-assisted code and text before publishing.</p>
   </section>
 
   </main>
-  <footer>CSE 194 group project · Kareem Nabulsi, Humza Shaikh, Aman Dhillon, Christos Enotiadis · Code and data are public on GitHub. This site is not actively maintained after the semester; check the "data as of" dates.</footer>
+  <footer>CSE 194 group project · Kareem Nabulsi, Humza Shaikh, Aman Dhillon, Christos Enotiadis · Code and data are public on <a href="https://github.com/hushaikh95/cse194">GitHub</a>. Last updated December 2026; not actively maintained after the course. Contact: <a href="mailto:hushaikh@ucsd.edu">hushaikh@ucsd.edu</a> · <a href="#about">AI use disclosure</a></footer>
 </div>
 <div class="tooltip" id="tip" aria-hidden="true"></div>
 
