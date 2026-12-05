@@ -54,13 +54,6 @@ Push this folder to a public repo → Settings → Pages → "Deploy from a bran
 | `county_to_oews.csv` | BLS county → OEWS area definitions (2025) | |
 | `policy_events.json` | Hand-compiled from leginfo, DIR, CA courts, Secretary of State | |
 
-## Team review checklist (before launch)
-- [ ] Second member spot-checks 5 counties in each raw file against the source
-- [ ] Policy timeline dates checked against bill texts
-- [ ] Neutral-wording review of the explanations section by people with differing views
-- [x] Launch on GitHub Pages (https://hushaikh95.github.io/cse194/)
-- [ ] Manual screen-reader pass (VoiceOver on Mac: Cmd+F5)
-
 ## Accessibility
 Checked with axe-core (WCAG 2.1 A/AA + best practices) at desktop and phone widths: 0 violations.
 - Skip link, `main` landmark, labeled regions
